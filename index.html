@@ -90,6 +90,9 @@
       </div>
     </div>
     <script>
+      // window.onload = () => {
+      //   updateInfo();
+      // };
       // add information of exam
       let insertSubject = document.getElementById("insertSubject");
       let selectDate = document.getElementById("selectDate");
@@ -114,7 +117,38 @@
             : Math.floor(
                 (timeInHoursExam - timeInHoursNow) / 1000 / 60 / 60 / 24
               );
-        return timeRemainder == -1 ? 0 : timeRemainder;
+        return timeRemainder < 0 ? 0 : timeRemainder;
+      }
+      // function to resortItem
+      function resortItem(valueOfItem) {
+        let SortOfItem = [];
+        let timeOfSort = [];
+        for (let i = 0; i < listOfExams.children.length; i++) {
+          timeOfSort.push(
+            listOfExams.children.item(i).getAttribute("data-timeRemainder")
+          );
+          SortOfItem.push(listOfExams.children.item(i));
+        }
+        timeOfSort.sort((a, b) => a - b);
+        let finalSort = timeOfSort.map((e, i) => {
+          let check;
+          for (let b = 0; b < SortOfItem.length; b++) {
+            console.log(SortOfItem[b]);
+            if (SortOfItem[b].getAttribute("data-timeRemainder") == e) {
+              check = SortOfItem[b];
+              SortOfItem.splice(b, 1);
+              break;
+            }
+          }
+          // save the items
+          // window.localStorage.setItem("itemOfItems", check.json());
+          console.log(check);
+          return check;
+        });
+        listOfExams.innerHTML = "";
+        for (let i = 0; i < finalSort.length; i++) {
+          listOfExams.appendChild(finalSort[i]);
+        }
       }
       // change the time of exam when click
       selectDate.addEventListener("change", (e) => {
@@ -146,10 +180,9 @@
           insertChapter.value != ""
         ) {
           // add information of exam
+          let newTimeNow = timeRemainder(insertTime.value);
           let listExam = `            <div
-              class="listOfExam bg-[var(--primaryColor)] py-5 px-10 rounded-2xl mx-2 my-2 flex flex-col space-y-2 md:min-w-[500px] md:max-w-[500px]" data-timeRemainder="${timeRemainder(
-                insertTime.value
-              )}"
+              class="listOfExam bg-[var(--primaryColor)] py-5 px-10 rounded-2xl mx-2 my-2 flex flex-col space-y-2 md:min-w-[500px] md:max-w-[500px]" data-timeRemainder="${newTimeNow}"
             >
               <div class="info flex justify-between items-center">
                 <h2 class="text-2xl mr-3 font-bold">${insertSubject.value}</h2>
@@ -179,7 +212,7 @@
                 </button>
                 <button
                   id="deleteIcon"
-                  class="cursor-pointer bg-[var(--misty-green)] px-5 py-2 rounded-2xl"
+                  class="deleteClass cursor-pointer bg-[var(--misty-green)] px-5 py-2 rounded-2xl"
                 >
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -187,41 +220,29 @@
             </div>`;
           listOfExams.innerHTML += listExam;
           // resort the list of exams
-          resortItem(timeRemainder(insertTime.value));
+          resortItem(newTimeNow);
+
           // reset value
           insertSubject.value = "";
           insertChapter.value = "";
           insertTime.value = "";
           insertTime.value = timeNow;
         }
-      });
-      // function to resortItem
-      function resortItem(valueOfItem) {
-        let SortOfItem = [];
-        let timeOfSort = [];
-        for (let i = 0; i < listOfExams.children.length; i++) {
-          timeOfSort.push(
-            listOfExams.children.item(i).getAttribute("data-timeRemainder")
-          );
-          SortOfItem.push(listOfExams.children.item(i));
-        }
-        timeOfSort.sort((a, b) => a - b);
-        let finalSort = timeOfSort.map((e, i) => {
-          let check;
-          for (let b = 0; b < SortOfItem.length; b++) {
-            if (SortOfItem[b].getAttribute("data-timeRemainder") == e) {
-              check = SortOfItem[b];
-              SortOfItem[b] = "";
-              break;
-            }
-          }
-          return check;
+        // delete the element
+        let deleteClass = document.querySelectorAll(".deleteClass");
+        deleteClass.forEach((element) => {
+          element.addEventListener("click", deleteFunctionOfElement);
         });
-        listOfExams.innerHTML = "";
-        for (let i = 0; i < finalSort.length; i++) {
-          listOfExams.appendChild(finalSort[i]);
-        }
+      });
+
+      // delete function
+      function deleteFunctionOfElement() {
+        this.parentElement.parentElement.remove();
       }
+      // update of information
+      // function updateInfo() {
+      //   console.log(localStorage.getItem("itemOfItems"));
+      // }
     </script>
   </body>
 </html>
